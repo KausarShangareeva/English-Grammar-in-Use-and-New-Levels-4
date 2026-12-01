@@ -389,6 +389,8 @@ html.sidecol .sidetog{padding:0 0 2px 2px}
 .spk{border:none;background:none;cursor:pointer;font-size:13px;line-height:1;padding:2px 4px;
   opacity:.45;-webkit-tap-highlight-color:transparent;vertical-align:2px}
 .spk:hover{opacity:1}
+.flip .spk{font-size:26px;padding:8px 10px;margin-left:6px;vertical-align:middle}
+#cSay{font-size:18px}
 .paper .spk{margin-left:6px;font-size:12px}
 .tip{position:fixed;z-index:70;background:var(--ink);color:#fff;border-radius:11px;
   padding:9px 13px;font-family:var(--ui);font-size:13px;line-height:1.45;max-width:280px;
@@ -2861,6 +2863,7 @@ html[data-theme="dark"] .sukv{background:rgba(224,57,43,.12)}
       <div class="cnav">
         <button id="cPrev">&larr;</button>
         <button class="pri" id="cFlip">Show translation</button>
+        <button id="cSay" title="listen">&#128266;</button>
         <button id="cNext">&rarr;</button>
       </div>
     </div>
@@ -7156,7 +7159,9 @@ function speak(text, langOverride){
     if (!window.speechSynthesis) return;
     const l = langOverride || ((typeof LANG === 'undefined') ? 'en' : LANG);
     const cfg = VOICE_FOR[l] || VOICE_FOR.en;
-    window.speechSynthesis.cancel();
+    const ss = window.speechSynthesis;
+    if (ss.speaking || ss.pending) ss.cancel();
+    try { ss.resume(); } catch(e){}
     const u = new SpeechSynthesisUtterance(clean(String(text).replace(/\u2026\u2026|____/g,' blank ')));
     u.lang = cfg.lang;
     const v = VOICES[l];
@@ -7173,10 +7178,11 @@ const spk = t => voiceMissing() ? '' : '<button class="spk" data-say="' + gEsc(c
   '" title="' + (typeof LANG !== 'undefined' && LANG === 'sv' ? 'lyssna (svenska)'
     : typeof LANG !== 'undefined' && LANG === 'ar' ? 'listen (Arabic)'
     : 'listen (British English)') + '">\uD83D\uDD0A</button>';
+/* capture phase: on a card the speaker must speak, not flip the card */
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('.spk');
   if (b){ e.preventDefault(); e.stopPropagation(); speak(clean(b.dataset.say)); }
-});
+}, true);
 
 /* ---- the quiz engine, sharing progress with the trainer ---- */
 const NLKEY = 'nl4vocab_v1';
@@ -10925,6 +10931,10 @@ $('#qQuit').onclick = () => { saveResume(); quizExit(); };
 $('#cQuit').onclick = () => go(wMode === 'books' ? 'books' : 'units');
 $('#flipCard').onclick = () => { flipped = !flipped; renderCard(); };
 $('#cFlip').onclick    = () => { flipped = !flipped; renderCard(); };
+/* a big listen button under the card: on phones the little speaker sat inside the card */
+$('#cSay').onclick = () => { const w = CD[ci]; if (!w) return;
+  const ex = w.e && w.e.length ? String(w.e[0][0]).replace('____', w.e[0][1]) : '';
+  speak(flipped && ex ? ex : (w.h || w.w)); };
 $('#cPrev').onclick = () => { ci = (ci - 1 + CD.length) % CD.length; flipped = false; renderCard(); };
 $('#cNext').onclick = () => { ci = (ci + 1) % CD.length; flipped = false; renderCard(); };
 /* keyboard for the flashcards: ← → move, ↑ turns the card, ↓ reads the side you are looking at */
