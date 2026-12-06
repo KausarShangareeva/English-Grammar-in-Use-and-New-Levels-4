@@ -9302,7 +9302,7 @@ function adPaintCards(){
       side(c.l, '', '\uD83D\uDFEA Original', 'adSpeakL', '\u2193', 'o') +
       side(c.r, ' r', AD_LV.find(x => x[0] === lv)[1], 'adSpeak', '\u2191', lv) + '</div></div>' +
     '<div class="adcardnav"><span class="cnt">Card ' + (adCard + 1) + ' of ' + list.length + (st.onlyLiked ? ' liked' : '') +
-      ' \u00b7 sentence ' + c.no + '</span><span class="keys">\u2190 \u2192 turn \u00b7 \u2193 left \u00b7 \u2191 right</span>' +
+      ' \u00b7 sentence ' + c.no + '</span><span class="keys">\u2190 \u2192 turn \u00b7 \u2193 left \u00b7 \u2191 right \u00b7 space \u2665</span>' +
       '<span class="adgo">go to <input id="adGoTo" type="number" min="1" max="' + list.length + '" inputmode="numeric" placeholder="#"></span>' +
       '<button class="heart' + (on ? ' on' : '') + '" id="adLike" title="keep this card to study again">' + (on ? '\u2665' : '\u2661') + '</button>' +
       '<button id="adPrev"' + (adCard === 0 ? ' disabled' : '') + '>\u2039</button><button id="adNext"' + (adCard === list.length - 1 ? ' disabled' : '') + '>\u203a</button></div>';
@@ -9584,6 +9584,7 @@ document.addEventListener('keydown', e => {
     else if (e.key === 'ArrowLeft'){ const p = document.getElementById('adPrev'); if (p && !p.disabled){ e.preventDefault(); p.click(); } }
     else if (e.key === 'ArrowUp'){ e.preventDefault(); const s = document.getElementById('adSpeak'); if (s) s.click(); }
     else if (e.key === 'ArrowDown'){ e.preventDefault(); const s = document.getElementById('adSpeakL'); if (s) s.click(); }
+    else if (e.key === ' ' || e.code === 'Space'){ e.preventDefault(); const h = document.getElementById('adLike'); if (h) h.click(); }
   } else if (adMode === 'dict' && e.key === 'ArrowUp'){
     const p = document.getElementById('adPlay'); if (p){ e.preventDefault(); p.click(); }
   }
