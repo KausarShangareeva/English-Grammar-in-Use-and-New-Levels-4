@@ -1687,6 +1687,24 @@ html[data-theme="dark"] .bank i{background:rgba(0,0,0,.25)}
 .admodes2 .dlab{font-family:var(--ui);font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--mut2);margin:0 4px 0 6px}
 .admodes2 button{border:1.5px solid #B9A2E8;background:#F3EEFC;color:#4B3A78;border-radius:999px;padding:6px 13px;font-family:var(--ui);font-size:12.5px;font-weight:800;cursor:pointer}
 .admodes2 button.on{background:#6E4FB8;border-color:#6E4FB8;color:#fff}
+.admodes2 button.deck{border-color:#E7B66B;background:#FDF3E2;color:#7A4E12}.admodes2 button.deck.on{background:#C98A2E;border-color:#C98A2E;color:#fff}
+.addeck{max-width:620px;margin:0 auto;padding:6px 0 10px}
+.addeck .top{display:flex;justify-content:space-between;font-family:var(--ui);font-size:12px;font-weight:800;color:var(--mut2);margin-bottom:6px}
+.addeck .bar{height:5px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:14px}.addeck .bar i{display:block;height:100%;background:#C98A2E}
+.dkcard{background:var(--panel);border:1.5px solid var(--line);border-radius:20px;min-height:230px;padding:28px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;user-select:none}
+.dkw{font-family:var(--disp);font-size:40px;font-weight:600;line-height:1.15;color:var(--ink)}
+.dkpos{font-family:var(--ui);font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#6E4FB8;margin-top:8px}
+.dkform{font-size:13px;color:var(--mut);margin-top:10px}
+.dktap{font-size:11.5px;color:var(--mut2);margin-top:18px}
+.dkru{font-size:24px;font-weight:700;color:var(--rose)}
+.dkdef{font-size:14.5px;color:var(--mut);margin-top:10px;line-height:1.5;max-width:460px}
+.dksent{font-size:15px;line-height:1.6;margin-top:16px;max-width:500px;color:var(--ink)}
+.dksru{font-size:13px;color:var(--mut);margin-top:6px;max-width:500px}
+.dknav{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.dknav button,.dkfoot button{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;min-width:48px}
+.dknav button.go{background:#C98A2E;border-color:#C98A2E;color:#fff}
+.dknav button:disabled{opacity:.35;cursor:default}
+.dkfoot{text-align:center;margin-top:12px}.dkfoot button{font-size:13px;border-color:#B9A2E8;background:#F3EEFC;color:#4B3A78}
 .admodes2 button.tr{border-color:#8FC3B5;background:#E9F5F1;color:#1F5A4C}.admodes2 button.tr.on{background:#2F7A68;border-color:#2F7A68;color:#fff}
 .wqsent{font-family:Georgia,'Times New Roman',serif;font-size:20px;line-height:1.7;color:var(--ink);margin:14px 0 10px}
 .wqblank{display:inline-block;min-width:60px;border-bottom:2px solid #8A6FD1;background:#F3EEFC;border-radius:4px 4px 0 0;padding:0 6px;white-space:pre}
@@ -9149,16 +9167,20 @@ function adModes(){
     '<span class="dlab">\u270D\uFE0F Dictation</span>' +
     ['a2','b1','b2','o'].map(lv => '<button class="dict' + (adMode === 'dict' && adDict && adDict.lv === lv ? ' on' : '') + '" data-addict="' + lv + '">' +
       AD_NAME[lv] + sc(lv) + '</button>').join('') + '</div>' +
-    '<div class="admodes2"><span class="dlab">\uD83D\uDFEA New words</span>' +
+    '<div class="admodes2"><span class="dlab">\uD83C\uDCCF Learn the new words</span>' +
+    ['b1','b2','o'].filter(lv => adNow.nw && adNow.nw[lv] && adNow.nw[lv].some(x => x.length)).map(lv =>
+      '<button class="deck' + (adMode === 'deck' && adDk && adDk.lv === lv ? ' on' : '') + '" data-addeck="' + lv + '">' + AD_NAME[lv] + ' \u00b7 ' + adDeckItems(lv).length + '</button>').join('') +
+    '</div><div class="admodes2"><span class="dlab">\uD83D\uDFEA New words quiz</span>' +
     ['b1','b2','o'].filter(lv => adNow.nw && adNow.nw[lv]).map(lv => { const v = (readJSON('adapt-words') || {})[adNow.id + ':' + lv];
       return '<button data-adwq="' + lv + '"' + (adMode === 'words' && adWq && adWq.lv === lv ? ' class="on"' : '') + '>' + AD_NAME[lv] + (v === undefined ? '' : ' \u00b7 ' + v + '%') + '</button>'; }).join('') +
     '<span class="dlab">\uD83D\uDD01 Translate</span><button class="tr' + (adMode === 'trans' ? ' on' : '') + '" id="adTrans">RU \u2192 EN \u00b7 15 sentences' +
       ((readJSON('adapt-trans') || {})[adNow.id] === undefined ? '' : ' \u00b7 ' + (readJSON('adapt-trans') || {})[adNow.id] + '%') + '</button></div>';
 }
 function adWireModes(){
-  document.querySelectorAll('#adHero [data-admode]').forEach(x => x.onclick = () => { adMode = x.dataset.admode; adDict = null; adWq = null; adTq = null; paintAdapt(); });
+  document.querySelectorAll('#adHero [data-admode]').forEach(x => x.onclick = () => { adMode = x.dataset.admode; adDict = null; adWq = null; adTq = null; adDk = null; paintAdapt(); });
   document.querySelectorAll('#adHero [data-addict]').forEach(x => x.onclick = () => adStartDict(x.dataset.addict));
   document.querySelectorAll('#adHero [data-adwq]').forEach(x => x.onclick = () => adStartWords(x.dataset.adwq));
+  document.querySelectorAll('#adHero [data-addeck]').forEach(x => x.onclick = () => adStartDeck(x.dataset.addeck));
   const tb = document.getElementById('adTrans'); if (tb) tb.onclick = adStartTrans;
 }
 
@@ -9365,6 +9387,63 @@ function adPaintDict(){
   setTimeout(() => { say(); const t = document.getElementById('adType'); if (t) t.focus(); }, 250);
   adHero();
 }
+/* ---- the new words of the chapter as a deck of cards, before the quiz:
+   the word on the front, the Russian, the meaning and the sentence from the book on the back ---- */
+let adDk = null;
+function adDeckItems(lv){
+  const out = [], seen = {};
+  ((adNow.nw && adNow.nw[lv]) || []).forEach((list, i) => {
+    const sents = ((adNow.s && adNow.s[lv]) || [])[i] || [];
+    list.forEach(w => {
+      const k = (w.base || w.p).toLowerCase(); if (seen[k]) return; seen[k] = 1;
+      const s = sents.find(x => x.en && x.en.indexOf(w.p) >= 0);
+      out.push({ w: w, en: s ? s.en : '', ru: s ? (s.ru || '') : '' });
+    });
+  });
+  return out;
+}
+function adStartDeck(lv){
+  adMode = 'deck'; adDict = null; adWq = null; adTq = null;
+  adDk = { lv: lv, items: adDeckItems(lv), i: 0, back: false };
+  paintAdapt();
+}
+function adPaintDeck(){
+  const d = adDk; $('#adTools').innerHTML = '';
+  if (!d.items.length){ $('#adGrid').innerHTML = '<div class="adempty">No new words marked at this level yet.</div>'; adHero(); return; }
+  d.i = Math.max(0, Math.min(d.items.length - 1, d.i));
+  const it = d.items[d.i], w = it.w, word = w.base || w.p;
+  const POSN = { verb:'verb', adj:'adjective', adv:'adverb', noun:'noun' };
+  const sent = it.en ? gEsc(it.en).replace(gEsc(w.p), '<b>' + gEsc(w.p) + '</b>') : '';
+  const last = d.i === d.items.length - 1;
+  $('#adGrid').innerHTML = '<div class="addeck">' +
+    '<div class="top"><span>Word ' + (d.i + 1) + ' of ' + d.items.length + ' \u00b7 ' + AD_NAME[d.lv] + ' \u00b7 ' + gEsc(adNow.part || '') + '</span></div>' +
+    '<div class="bar"><i style="width:' + Math.round((d.i + 1) / d.items.length * 100) + '%"></i></div>' +
+    '<div class="dkcard" id="dkCard">' + (d.back
+      ? '<div class="dkru">' + gEsc(w.ru || '') + '</div>' +
+        (w.def ? '<div class="dkdef">' + gEsc(w.def) + '</div>' : '') +
+        (sent ? '<div class="dksent">' + sent.replace(/\n/g, ' ') + '</div>' + (it.ru ? '<div class="dksru">' + gEsc(it.ru) + '</div>' : '') : '')
+      : '<div class="dkw">' + gEsc(word) + '</div><div class="dkpos">' + gEsc(POSN[w.pos] || w.pos || '') + '</div>' +
+        (w.p !== word ? '<div class="dkform">in the book: <b>' + gEsc(w.p) + '</b></div>' : '') +
+        '<div class="dktap">tap the card to turn it</div>') + '</div>' +
+    '<div class="dknav"><button id="dkPrev"' + (d.i === 0 ? ' disabled' : '') + '>\u2190</button>' +
+      '<button id="dkSay" title="listen">\uD83D\uDD0A</button>' +
+      '<button class="go" id="dkFlip">' + (d.back ? 'Word' : 'Translation') + '</button>' +
+      (last ? '<button class="go" id="dkQuiz">\u2192 Quiz</button>' : '<button id="dkNext">\u2192</button>') + '</div>' +
+    '<div class="dkfoot"><button id="dkToQuiz">\uD83D\uDFEA I know them \u2014 start the quiz</button></div></div>';
+  const turn = () => { d.back = !d.back; adPaintDeck(); };
+  $('#dkCard').onclick = turn; $('#dkFlip').onclick = turn;
+  $('#dkSay').onclick = () => adSay(d.back && it.en ? it.en : word);
+  $('#dkPrev').onclick = () => { d.i--; d.back = false; adPaintDeck(); };
+  const nx = document.getElementById('dkNext'); if (nx) nx.onclick = () => { d.i++; d.back = false; adPaintDeck(); };
+  const qz = document.getElementById('dkQuiz'); if (qz) qz.onclick = () => adStartWords(d.lv);
+  $('#dkToQuiz').onclick = () => adStartWords(d.lv);
+  /* swipe on phones */
+  let x0 = null; const c = $('#dkCard');
+  c.ontouchstart = e => { x0 = e.touches[0].clientX; };
+  c.ontouchend = e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50){ e.preventDefault(); d.i += dx < 0 ? 1 : -1; d.back = false; adPaintDeck(); } };
+  adHero();
+}
 /* ---- word quiz: a sentence from the book with one new word missing; its meaning in English, the Russian as a hint ---- */
 let adWq = null, adTq = null;
 function adShuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -9514,6 +9593,7 @@ function paintAdapt(){
   if (adMode === 'cards') return adPaintCards();
   if (adMode === 'dict' && adDict) return adPaintDict();
   if (adMode === 'words' && adWq) return adPaintWords();
+  if (adMode === 'deck' && adDk) return adPaintDeck();
   if (adMode === 'trans' && adTq) return adPaintTrans();
   const col = side => '<div class="adcol"><span class="lab">' + (side === 'l' ? 'left' : 'right') + ' \u00b7 ' + adWords(st[side]) + ' words</span>' +
     AD_LV.map(([k, t]) => '<button data-adside="' + side + '" data-adlv="' + k + '"' + (st[side] === k ? ' class="on"' : '') + '>' + t + '</button>').join('') + '</div>';
