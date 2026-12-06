@@ -1791,6 +1791,10 @@ html[data-theme="dark"] .bank i{background:rgba(0,0,0,.25)}
   font-size:12px;font-weight:800;cursor:pointer}
 .adcardbar button.on{background:var(--ink);border-color:var(--ink);color:var(--panel)}
 .adcardbar .liked{margin-left:auto}
+.adliked{flex:none;margin-left:auto;margin-right:12px;padding:5px 11px;border-radius:999px;background:#FBE3E5;color:#C2343D;font-family:var(--ui);font-size:13px;font-weight:800}
+.adliked:hover{background:#E0434B;color:#fff}
+.adopts button.rliked{border:1.5px solid #E9A3A8;background:#FBE3E5;color:#C2343D}
+.adopts button.rliked.on{background:#E0434B;border-color:#E0434B;color:#fff}
 .adgo{font-family:var(--ui);font-size:12px;font-weight:700;color:var(--mut2);display:inline-flex;align-items:center;gap:5px;margin-left:8px}
 .adgo input{width:64px;padding:6px 8px;border:1.5px solid var(--line);border-radius:9px;font:inherit;font-size:14px;background:var(--panel);color:var(--ink)}
 .adcardbar .liked.on{background:#E0434B;border-color:#E0434B;color:#fff}
@@ -9072,15 +9076,24 @@ function openAdaptBook(){
   const r = adRead(), ready = AD_TOC.filter(p => ADAPT.some(x => x.id === p.id)).length;
   $('#adHero').innerHTML = '<div class="adtoc-top">' + adCover() + '<div><h2>' + AD_BOOK.t + '</h2><p>' + AD_BOOK.a + ', ' + AD_BOOK.y +
     ' \u2014 Walton\u2019s four letters and the first five chapters, from Victor\u2019s childhood to the night the creature opens its eyes.</p>' +
-    '<p class="adtoc-n"><b>' + AD_TOC.filter(p => r[p.id]).length + '</b> of ' + AD_TOC.length + ' parts read \u00b7 ' + ready + ' ready</p></div></div>';
+    '<p class="adtoc-n"><b>' + AD_TOC.filter(p => r[p.id]).length + '</b> of ' + AD_TOC.length + ' parts read \u00b7 ' + ready + ' ready' +
+    (function(){ const L = adLikes(); const n = Object.keys(L).reduce((t, id) => t + Object.keys(L[id] || {}).filter(k => /^o:/.test(k)).length, 0);
+      return n ? ' \u00b7 <b>\u2665 ' + n + '</b> liked cards' : ''; })() + '</p></div></div>';
   $('#adTools').innerHTML = '';
   $('#adGrid').classList.remove('nohl');
+  const LK = adLikes(), nLiked = id => Object.keys(LK[id] || {}).filter(k => /^o:/.test(k)).length;
   $('#adGrid').innerHTML = '<div class="adtoc">' + AD_TOC.map((p, i) => {
-    const has = ADAPT.some(x => x.id === p.id);
+    const has = ADAPT.some(x => x.id === p.id), nl = nLiked(p.id);
     return '<button class="adpart' + (has ? '' : ' soon') + (r[p.id] ? ' read' : '') + '"' + (has ? ' data-adpart="' + p.id + '"' : ' disabled') + '>' +
       '<span class="n">' + (i + 1) + '</span><span class="tx"><b>' + gEsc(p.part) + '</b>' + gEsc(p.sub || '') + '</span>' +
+      (nl ? '<span class="adliked" data-adliked="' + p.id + '" title="open the cards you liked">\u2665 ' + nl + '</span>' : '') +
       '<span class="st">' + (r[p.id] ? '\u2705 read' : has ? 'read \u2192' : 'coming soon') + '</span></button>'; }).join('') + '</div>';
-  $('#adGrid').querySelectorAll('[data-adpart]').forEach(b => b.onclick = () => openAdapt(b.dataset.adpart));
+  /* the heart count opens that chapter's liked cards straight away */
+  $('#adGrid').querySelectorAll('[data-adpart]').forEach(b => b.onclick = e => {
+    const lk = e.target.closest && e.target.closest('[data-adliked]');
+    openAdapt(b.dataset.adpart);
+    if (lk){ const s = adState(); s.onlyLiked = 1; writeJSON('adapt-view', s); adMode = 'cards'; adCard = 0; adCardFresh = true; paintAdapt(); }
+  });
   const cb = document.getElementById('adBook'); if (cb) cb.onclick = () => { const next = AD_TOC.find(p => !r[p.id] && ADAPT.some(x => x.id === p.id)); if (next) openAdapt(next.id); };
   window.scrollTo(0, 0);
 }
@@ -9602,6 +9615,7 @@ function paintAdapt(){
   const hasRu = !!b.s;
   $('#adTools').innerHTML = '<span></span>' + col('l') + col('r') +
     '<div class="adopts"><button id="adHl"' + (st.hl ? '' : ' class="off"') + '>\u2728 Highlights ' + (st.hl ? 'on' : 'off') + '</button>' +
+    '<button id="adReadLiked" class="rliked' + (st.readLiked ? ' on' : '') + '">\u2665 only liked</button>' +
     '<span>' + (st.hl ? '<mark style="background:#E4D6FA">new word</mark> \u00b7 <mark style="background:#CFE7F5">structure</mark> \u00b7 <mark style="background:#F6D6E1">style</mark> \u2014 point at one to see what it means \u00b7 ' : '') +
     '' + '</span></div>';
   $('#adGrid').classList.toggle('nohl', !st.hl);
@@ -9616,7 +9630,8 @@ function paintAdapt(){
   $('#adGrid').innerHTML = b.lv.o.map((_, i) => {
     const O = adSecS('o', i), GL = adGroups(st.l, i), GR2 = adGroups(st.r, i);
     return O.map((x, j) => { const k = adRowKey(i, j), on = adLikedS(k); n++;
-      return '<div class="adrow' + (j === 0 && i > 0 ? ' adsecf' : '') + '"><span class="nocol"><span class="no">' + n + '</span>' +
+      if (st.readLiked && !on) return '';
+      return '<div class="adrow' + (j === 0 && i > 0 && !st.readLiked ? ' adsecf' : '') + '"><span class="nocol"><span class="no">' + n + '</span>' +
         '<button class="adheart' + (on ? ' on' : '') + '" data-adlk3="' + k + '" title="keep this sentence">' + (on ? '\u2665' : '\u2661') + '</button></span>' +
         cell(st.l, i, j, GL[j] || []) + cell(st.r, i, j, GR2[j] || []) + '</div>'; }).join('');
   }).join('');
@@ -9627,6 +9642,9 @@ function paintAdapt(){
     const s = adState(); s[x.dataset.adside] = x.dataset.adlv; writeJSON('adapt-view', s); paintAdapt();
   });
   $('#adHl').onclick = () => { const s = adState(); s.hl = s.hl ? 0 : 1; writeJSON('adapt-view', s); paintAdapt(); };
+  $('#adReadLiked').onclick = () => { const s = adState(); s.readLiked = s.readLiked ? 0 : 1; writeJSON('adapt-view', s); paintAdapt(); };
+  if (st.readLiked && !$('#adGrid').querySelector('.adrow'))
+    $('#adGrid').innerHTML = '<div class="adempty">\u2661 No liked sentences in this part yet \u2014 press the heart next to a sentence to keep it.</div>';
   const i = AD_TOC.findIndex(p => p.id === b.id), rd = adRead();
   const nb = k => { const p = AD_TOC[k]; return p && ADAPT.some(x => x.id === p.id) ? p : null; };
   const prev = nb(i - 1), next = nb(i + 1);
