@@ -1763,7 +1763,7 @@ html[data-theme="dark"] .bank i{background:rgba(0,0,0,.25)}
   font-size:12px;font-weight:800;color:var(--mut2)}
 .adpart .tx{flex:1;min-width:0;font-size:12.5px;color:var(--mut);line-height:1.45}
 .adpart .tx b{display:block;font-family:var(--disp);font-size:19px;font-weight:600;color:var(--ink)}
-.adpart .st{font-size:12px;font-weight:800;color:var(--sea);white-space:nowrap}
+.adpart .st{font-size:12px;font-weight:800;color:var(--sea);white-space:nowrap;min-width:64px;text-align:right}
 .adpart.read{border-color:var(--sage);background:var(--sage-l)}
 .adpart.read .st{color:var(--sage)}
 .adpart.soon{opacity:.55;cursor:default}
@@ -1793,6 +1793,8 @@ html[data-theme="dark"] .bank i{background:rgba(0,0,0,.25)}
   font-size:12px;font-weight:800;cursor:pointer}
 .adcardbar button.on{background:var(--ink);border-color:var(--ink);color:var(--panel)}
 .adcardbar .liked{margin-left:auto}
+.adncards{flex:none;margin-left:auto;margin-right:8px;padding:5px 11px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--mut);font-family:var(--ui);font-size:13px;font-weight:800}
+.adncards + .adliked{margin-left:0}
 .adliked{flex:none;margin-left:auto;margin-right:12px;padding:5px 11px;border-radius:999px;background:#FBE3E5;color:#C2343D;font-family:var(--ui);font-size:13px;font-weight:800}
 .adliked:hover{background:#E0434B;color:#fff}
 .adopts button.rliked{border:1.5px solid #E9A3A8;background:#FBE3E5;color:#C2343D}
@@ -9067,6 +9069,7 @@ function adMoreCovers(){
     '</div></div></a>').join('');
 }
 /* the contents: every part, which ones are ready, which ones are read */
+const AD_NCARDS = {"frank1": 51, "frank2": 52, "frank3": 21, "frank4": 116, "frank5": 75, "frank6": 84, "frank7": 118, "frank8": 85, "frank9": 103, "frank10": 122, "frank11": 189, "frank12": 157, "frank13": 96, "frank14": 129, "frank15": 111, "frank16": 89, "frank17": 80, "frank18": 64, "frank19": 155, "frank20": 149, "frank21": 85, "frank22": 122, "frank23": 104, "frank24": 144, "frank25": 143, "frank26": 146, "frank27": 107, "frank28": 117, "frank29": 285};  /* cards (original sentences) in each part, so the contents can show them before the text loads */
 function openAdaptBook(){
   adNow = null;
   const bk = document.getElementById('adBack'); if (bk){ bk.onclick = () => go('reading'); bk.innerHTML = '&larr; Back to reading'; }
@@ -9085,9 +9088,10 @@ function openAdaptBook(){
   $('#adGrid').classList.remove('nohl');
   const LK = adLikes(), nLiked = id => Object.keys(LK[id] || {}).filter(k => /^o:/.test(k)).length;
   $('#adGrid').innerHTML = '<div class="adtoc">' + AD_TOC.map((p, i) => {
-    const has = ADAPT.some(x => x.id === p.id), nl = nLiked(p.id);
+    const has = ADAPT.some(x => x.id === p.id), nl = nLiked(p.id), nc = AD_NCARDS[p.id] || 0;
     return '<button class="adpart' + (has ? '' : ' soon') + (r[p.id] ? ' read' : '') + '"' + (has ? ' data-adpart="' + p.id + '"' : ' disabled') + '>' +
       '<span class="n">' + (i + 1) + '</span><span class="tx"><b>' + gEsc(p.part) + '</b>' + gEsc(p.sub || '') + '</span>' +
+      (nc ? '<span class="adncards" title="cards in this part">\uD83C\uDCCF ' + nc + '</span>' : '') +
       (nl ? '<span class="adliked" data-adliked="' + p.id + '" title="open the cards you liked">\u2665 ' + nl + '</span>' : '') +
       '<span class="st">' + (r[p.id] ? '\u2705 read' : has ? 'read \u2192' : 'coming soon') + '</span></button>'; }).join('') + '</div>';
   /* the heart count opens that chapter's liked cards straight away */
