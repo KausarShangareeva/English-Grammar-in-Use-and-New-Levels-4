@@ -1689,7 +1689,9 @@ html[data-theme="dark"] .bank i{background:rgba(0,0,0,.25)}
 .admodes2 button.on{background:#6E4FB8;border-color:#6E4FB8;color:#fff}
 .admodes2 button.deck{border-color:#E7B66B;background:#FDF3E2;color:#7A4E12}.admodes2 button.deck.on{background:#C98A2E;border-color:#C98A2E;color:#fff}
 .addeck{max-width:620px;margin:0 auto;padding:6px 0 10px}
-.addeck .top{display:flex;justify-content:space-between;font-family:var(--ui);font-size:12px;font-weight:800;color:var(--mut2);margin-bottom:6px}
+.addeck .top .keys{font-weight:700;opacity:.8}
+@media (hover:none){.addeck .top .keys{display:none}}
+.addeck .top{display:flex;justify-content:space-between;gap:10px;font-family:var(--ui);font-size:12px;font-weight:800;color:var(--mut2);margin-bottom:6px}
 .addeck .bar{height:5px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:14px}.addeck .bar i{display:block;height:100%;background:#C98A2E}
 .dkcard{background:var(--panel);border:1.5px solid var(--line);border-radius:20px;min-height:230px;padding:28px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;user-select:none}
 .dkw{font-family:var(--disp);font-size:40px;font-weight:600;line-height:1.15;color:var(--ink)}
@@ -9440,7 +9442,8 @@ function adPaintDeck(){
   const sent = it.en ? gEsc(it.en).replace(gEsc(w.p), '<b>' + gEsc(w.p) + '</b>') : '';
   const last = d.i === d.items.length - 1;
   $('#adGrid').innerHTML = '<div class="addeck">' +
-    '<div class="top"><span>Word ' + (d.i + 1) + ' of ' + d.items.length + ' \u00b7 ' + AD_NAME[d.lv] + ' \u00b7 ' + gEsc(adNow.part || '') + '</span></div>' +
+    '<div class="top"><span>Word ' + (d.i + 1) + ' of ' + d.items.length + ' \u00b7 ' + AD_NAME[d.lv] + ' \u00b7 ' + gEsc(adNow.part || '') + '</span>' +
+      '<span class="keys">\u2190 \u2192 move \u00b7 \u2191 or space turn \u00b7 \u2193 listen</span></div>' +
     '<div class="bar"><i style="width:' + Math.round((d.i + 1) / d.items.length * 100) + '%"></i></div>' +
     '<div class="dkcard" id="dkCard">' + (d.back
       ? '<div class="dkru">' + gEsc(w.ru || '') + '</div>' +
@@ -9608,6 +9611,14 @@ document.addEventListener('keydown', e => {
     else if (e.key === 'ArrowUp'){ e.preventDefault(); const s = document.getElementById('adSpeak'); if (s) s.click(); }
     else if (e.key === 'ArrowDown'){ e.preventDefault(); const s = document.getElementById('adSpeakL'); if (s) s.click(); }
     else if (e.key === ' ' || e.code === 'Space'){ e.preventDefault(); const h = document.getElementById('adLike'); if (h) h.click(); }
+  } else if (adMode === 'deck' && adDk && !(e.target.closest && e.target.closest('input,textarea,select'))){
+    /* the word deck works like the unit cards: \u2190 \u2192 move, \u2191 or space turns, \u2193 reads */
+    const d = adDk;
+    if (e.key === 'ArrowRight'){ e.preventDefault(); if (d.i < d.items.length - 1){ d.i++; d.back = false; adPaintDeck(); } }
+    else if (e.key === 'ArrowLeft'){ e.preventDefault(); if (d.i > 0){ d.i--; d.back = false; adPaintDeck(); } }
+    else if (e.key === 'ArrowUp' || e.key === ' ' || e.code === 'Space'){ e.preventDefault(); d.back = !d.back; adPaintDeck(); }
+    else if (e.key === 'ArrowDown'){ e.preventDefault(); const b = document.getElementById('dkSay'); if (b) b.click(); }
+    else if (e.key === 'Enter' && d.i === d.items.length - 1){ e.preventDefault(); adStartWords(d.lv); }
   } else if (adMode === 'dict' && e.key === 'ArrowUp'){
     const p = document.getElementById('adPlay'); if (p){ e.preventDefault(); p.click(); }
   }
