@@ -7190,13 +7190,32 @@ function speak(text, langOverride){
     const ss = window.speechSynthesis;
     if (ss.speaking || ss.pending) ss.cancel();
     try { ss.resume(); } catch(e){}
-    const u = new SpeechSynthesisUtterance(clean(String(text).replace(/\u2026\u2026|____/g,' blank ')));
-    u.lang = cfg.lang;
+    const txt = clean(String(text).replace(/\u2026\u2026|____/g,' blank '));
+    const make = withVoice => {
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = cfg.lang;
+      if (withVoice && VOICES[l]) u.voice = VOICES[l];
+      u.rate = (l === 'ar') ? 0.88 : (l === 'sv' ? 0.92 : 0.95);
+      u.pitch = 1;
+      return u;
+    };
+    /* phones: the chosen voice can be one the phone lists but cannot play (not downloaded, or an
+       online voice offline) and then nothing is heard. If it has not started in a moment,
+       say it again with the phone's own default voice and stay with that voice from then on. */
     const v = VOICES[l];
-    if (v) u.voice = v;
-    u.rate = (l === 'ar') ? 0.88 : (l === 'sv' ? 0.92 : 0.95);
-    u.pitch = 1;
-    window.speechSynthesis.speak(u);
+    const u = make(true);
+    let started = false;
+    const fallback = () => {
+      if (started || !v) return;
+      started = true;
+      VOICES[l] = null;
+      try { ss.cancel(); } catch(e){}
+      ss.speak(make(false));
+    };
+    u.onstart = () => { started = true; };
+    u.onerror = e => { if (!started && e && e.error !== 'interrupted' && e.error !== 'canceled') fallback(); };
+    ss.speak(u);
+    if (v) setTimeout(() => { if (!started && !ss.speaking) fallback(); }, 1500);
   } catch(e){}
 }
 const clean = t => String(t)
